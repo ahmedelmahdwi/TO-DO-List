@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div id="contener">
+        <header id="head">
+            مهامي
+            <div id="add">
+                <button id="addbtn" class="addbtn">+</button>
+            </div>
+        </header>
+
+        <!-- المهام تظهر هنا -->
+      
+           
+        <div class="tasks" id="tasks" >
+            
+        </div>
+        
+
+
+    </div>
+</body>
+<script>
+
+    var tasks=[]
+    class task{
+        
+        constructor(title="ADD Title",date="00/00/0000" ,isDone=false){
+            this.title=title;
+            this.date=date;
+            this.isDone=isDone;
+      
+        }
+        
+    }
+    getLocalStorge();
+    
+    // انشاء OPJECT لتجربة الادحال
+   
+           
+        
+     //function  TO CREAT NEW DOM
+    function rendendNewTask(task,index){
+        
+        
+            
+        //اتشاء card     
+        var card = document.createElement('div');// 2. إنشاء عنصر جديد (الابن)
+        card.className = 'card'; // إضافة كلاس للابن (اختياري)
+        card.dataset.index=index
+
+    
+
+    //اضافة النصوص والتاريخ
+    
+            // حاوية النص والتاريخ
+        const contPDate = document.createElement('div');
+        contPDate.className = 'contPDate';
+
+        //انشاء العنوان 
+        const pTitle = document.createElement('p');
+        pTitle.className = 'pargraph';
+        pTitle.textContent = task.title;
+
+        //انشاء التاريخ
+        const pDate = document.createElement('p');
+        pDate.className = 'Date';
+        pDate.innerHTML = `${task.date} <i class="fa-regular fa-calendar-days"></i>`;
+
+        //اضافة التاريخ والعنوان للحازية  
+        contPDate.appendChild(pTitle);
+        contPDate.appendChild(pDate);
+        
+    
+            //انشاءBUTTON ,اضافتها لي CARD
+    
+        // حاوية الأزرار
+        const buttonsDiv = document.createElement('div');
+        buttonsDiv.className = 'buttons';
+
+        // اتشاء زر التعديل
+            const editBtn = document.createElement('button');
+        editBtn.className = 'EditBtn shapbtn';
+        editBtn.innerHTML = '<i class="fa-solid fa-user-pen"></i>';
+
+
+        // انشاء زر انهاء المهمة
+        const doneBtn = document.createElement('button');
+        doneBtn.className = 'DoneBtn shapbtn';
+        doneBtn.innerHTML = '<i class="fa-regular fa-circle-check"></i>';
+
+
+        // انشاء زر حذف المهمة 
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'deleteBtn shapbtn';
+        deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+
+        // اضافة الازرار للحاوية 
+        buttonsDiv.appendChild(editBtn);
+        buttonsDiv.appendChild(doneBtn);
+        buttonsDiv.appendChild(deleteBtn);
+        
+        // اضافة الحاويات للكرت
+        card.appendChild(contPDate);
+        card.appendChild(buttonsDiv);
+
+        //ربط الاحداث مع FUNCTIONالخارجية 
+        editBtn.addEventListener('click',()=>edittask(index))
+        doneBtn.addEventListener('click',()=>toggletask(index))
+        deleteBtn.addEventListener('click',()=>deletetask(index))
+
+        // شرط  لارجاع المهمة المكتملة خضراء عند اضافة مهمة او تحديث المهام
+        if (task.isDone){
+            card.style.background = "rgba(115, 225, 115, 0.55)";
+            doneBtn.style.background="#c1c4c8"
+        }
+        else{
+            card.style.background = "#c1c4c8";
+            doneBtn.style.background = "rgba(115, 225, 115, 0.55)";
+        }
+        // ترجع كرت بيش نستعملة في RefreshTasks
+        return card
+    }
+    // 
+     function AddNewTask(){
+        let title=prompt("الرجاء ادخال المهمة")
+        if(!title)return
+       var date= new Date()
+        var now=date.getDate()+'/'+(date.getMonth()+1)+'/'+date.getFullYear()
+       
+        const newTask=new task(title,now,false)        
+
+        tasks.push(newTask)
+        SetLocalStorge()
+        RefreshTasks();
+        
+     }
+
+
+
+    // دالة الريفرش
+    function RefreshTasks(){
+
+        const tasksContainer =document.getElementById("tasks")  
+        tasksContainer.innerHTML='';
+        if(tasks.length==0){
+            tasksContainer.innerHTML=`<h1 style="width: 100%;text-align: center;">ادخل مهامك</h1>`
+            return
+        }
+
+        tasks.forEach((task,index)=>{
+            const card=rendendNewTask(task,index);
+            tasksContainer.appendChild(card);
+        });
+
+    }
+    
+//اصافة محتوى ToDo List
+    document.getElementById('addbtn').addEventListener("click",AddNewTask)
+   
+ 
+    function edittask(index){
+        const   Edittask=prompt("ادخل التعديل المهمة الخاص بك")
+        if(Edittask){
+        tasks[index].title=Edittask
+        SetLocalStorge()
+        RefreshTasks()
+        }
+    }
+    function toggletask(index){
+        tasks[index].isDone=!tasks[index].isDone;
+        SetLocalStorge()
+        RefreshTasks()
+    }
+
+    function deletetask(index){
+        let confirmed=confirm("هل انت متاكد من حذف المهمة الحالية؟")
+        if (confirmed){
+            tasks.splice(index,1)
+            SetLocalStorge()
+            RefreshTasks() 
+        }
+         
+
+    
+    }
+    function SetLocalStorge(){
+        let taskAsString =JSON.stringify(tasks)
+        localStorage.setItem("task",taskAsString)
+
+    }
+
+    function getLocalStorge(){
+        tasks=JSON.parse(localStorage.getItem("task"))??[]
+        RefreshTasks();
+    }
+
+</script>
+</html>
